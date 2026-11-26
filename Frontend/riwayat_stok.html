@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Riwayat Stok - AutoServis</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen">
+    <nav class="bg-gray-800 border-b border-gray-700 px-6 py-4 flex justify-between items-center">
+        <div class="flex items-center space-x-3">
+            <a href="/dashboard" class="text-gray-400 hover:text-white transition" aria-label="Kembali ke dashboard">
+                <i class="fa-solid fa-arrow-left text-xl"></i>
+            </a>
+            <h1 class="font-bold text-lg text-white">Riwayat Stok</h1>
+        </div>
+        <span class="text-xs px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-400 border border-indigo-500/30">
+            {{ session.get('nama_toko', 'Toko Saya') }}
+        </span>
+    </nav>
+
+    <main class="max-w-6xl mx-auto px-4 py-8 space-y-6">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 text-sm">
+                        <i class="fa-solid fa-circle-info mr-2"></i>{{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <form action="/riwayat_stok" method="POST" class="lg:col-span-1 bg-gray-800 rounded-2xl border border-gray-700 p-6 space-y-4">
+                <div>
+                    <h2 class="text-lg font-bold text-white">Catat Perubahan Stok</h2>
+                    <p class="text-xs text-gray-400 mt-1">Barang masuk atau pengurangan stok manual.</p>
+                </div>
+                <div>
+                    <label for="inventory_id" class="text-xs text-gray-400 block mb-1">Barang</label>
+                    <select id="inventory_id" name="inventory_id" required class="w-full bg-gray-900 border border-gray-700 rounded-xl p-2.5 text-sm text-white">
+                        <option value="">Pilih barang</option>
+                        {% for item in items %}
+                            <option value="{{ item.id }}"> {{ item.nama_barang }} (stok: {{ item.stok }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label for="arah" class="text-xs text-gray-400 block mb-1">Jenis perubahan</label>
+                    <select id="arah" name="arah" class="w-full bg-gray-900 border border-gray-700 rounded-xl p-2.5 text-sm text-white">
+                        <option value="masuk">Barang masuk / stok bertambah</option>
+                        <option value="keluar">Penyesuaian / stok berkurang</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="jumlah" class="text-xs text-gray-400 block mb-1">Jumlah</label>
+                    <input id="jumlah" name="jumlah" type="number" min="1" step="1" required class="w-full bg-gray-900 border border-gray-700 rounded-xl p-2.5 text-sm text-white">
+                </div>
+                <div>
+                    <label for="keterangan" class="text-xs text-gray-400 block mb-1">Keterangan (opsional)</label>
+                    <input id="keterangan" name="keterangan" maxlength="500" class="w-full bg-gray-900 border border-gray-700 rounded-xl p-2.5 text-sm text-white" placeholder="Contoh: stok dari pemasok">
+                </div>
+                <button type="submit" {% if not items %}disabled{% endif %} class="w-full bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-700 text-white font-medium py-2.5 rounded-xl transition">
+                    Simpan Perubahan
+                </button>
+                {% if not items %}
+                    <p class="text-xs text-gray-500">Belum ada barang fisik untuk dicatat.</p>
+                {% endif %}
+            </form>
+
+            <form action="/riwayat_stok" method="GET" class="lg:col-span-2 bg-gray-800 rounded-2xl border border-gray-700 p-6">
+                <h2 class="text-lg font-bold text-white mb-4">Filter Riwayat</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label for="filter_item" class="text-xs text-gray-400 block mb-1">Barang</label>
+                        <select id="filter_item" name="inventory_id" class="w-full bg-gray-900 border border-gray-700 rounded-xl p-2.5 text-sm text-white">
+                            <option value="">Semua barang</option>
+                            {% for item in items %}
+                                <option value="{{ item.id }}" {% if inventory_filter|string == item.id|string %}selected{% endif %}>{{ item.nama_barang }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label for="tanggal_mulai" class="text-xs text-gray-400 block mb-1">Dari tanggal</label>
+                        <input id="tanggal_mulai" name="tanggal_mulai" type="date" value="{{ tanggal_mulai }}" class="w-full bg-gray-900 border border-gray-700 rounded-xl p-2.5 text-sm text-white">
+                    </div>
+                    <div>
+                        <label for="tanggal_selesai" class="text-xs text-gray-400 block mb-1">Sampai tanggal</label>
+                        <input id="tanggal_selesai" name="tanggal_selesai" type="date" value="{{ tanggal_selesai }}" class="w-full bg-gray-900 border border-gray-700 rounded-xl p-2.5 text-sm text-white">
+                    </div>
+                </div>
+                <div class="flex gap-3 mt-4">
+                    <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-xl">Terapkan Filter</button>
+                    <a href="/riwayat_stok" class="text-gray-400 hover:text-white text-sm px-4 py-2">Reset</a>
+                </div>
+            </form>
+        </section>
+
+        <section class="bg-gray-800 rounded-2xl border border-gray-700 p-6">
+            <div class="flex justify-between items-center mb-5">
+                <h2 class="text-lg font-bold text-white">Catatan Perubahan</h2>
+                <span class="text-xs text-gray-500">Maksimal 500 catatan terbaru</span>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm text-gray-300">
+                    <thead class="bg-gray-900/50 text-gray-400 uppercase text-xs">
+                        <tr>
+                            <th class="p-3">Tanggal & Waktu</th>
+                            <th class="p-3">Barang</th>
+                            <th class="p-3">Perubahan</th>
+                            <th class="p-3">Stok</th>
+                            <th class="p-3">Keterangan</th>
+                            <th class="p-3">Pencatat</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-700">
+                        {% for event in history %}
+                            <tr class="hover:bg-gray-750">
+                                <td class="p-3 whitespace-nowrap">{{ event.created_at.strftime('%d-%m-%Y %H:%M') }}</td>
+                                <td class="p-3 font-medium text-white">{{ event.item_name }}</td>
+                                <td class="p-3">{{ event.action_label }}</td>
+                                <td class="p-3 whitespace-nowrap">
+                                    {% if event.stock_before is not none or event.stock_after is not none %}
+                                        {{ event.stock_before if event.stock_before is not none else '—' }} → {{ event.stock_after if event.stock_after is not none else '—' }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+                                <td class="p-3 min-w-48">{{ event.details or '—' }}</td>
+                                <td class="p-3 whitespace-nowrap">Akun #{{ event.actor_user_id }}</td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center p-8 text-gray-500">Belum ada catatan perubahan stok.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

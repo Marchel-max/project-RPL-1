@@ -32,6 +32,7 @@ Aplikasi ini dirancang dengan sistem berlangganan (*Subscription Model*) berbasi
 - **POS / Kasir Interaktif:** Keranjang belanja cepat, pencarian barang, dan checkout dengan otomatisasi pemotongan stok.
 - **Generasi Nota Otomatis & Dynamic Watermark:** Pembuatan nomor transaksi unik berformat `INV-YYYYMMDDHHMMSS` dengan rendering watermark otomatis khusus akun Free.
 - **Laporan Omzet & Ringkasan Penjualan:** Dashboard riwayat transaksi beserta detail nota belanja.
+- **Riwayat Stok & Perubahan Barang:** Catatan barang masuk, penjualan, penyesuaian stok, perubahan data, dan penghapusan; tersedia filter barang dan tanggal.
 - **Freemium Feature Gate:** Validasi otomatis batas limit penggunaan item, transaksi harian, dan fitur cetak nota.
 
 ---
@@ -49,7 +50,7 @@ Aplikasi ini dirancang dengan sistem berlangganan (*Subscription Model*) berbasi
 
 ## 🗄️ Database Schema (Multi-Tenant)
 
-Aplikasi ini menggunakan 4 tabel utama di MySQL (`autoservis_db`):
+Aplikasi ini menggunakan tabel utama di MySQL (`autoservis`):
 
 1. **`users`** (Data Toko & Langganan SaaS)
    - `id` (INT, Primary Key, Auto Increment)
@@ -88,6 +89,12 @@ Aplikasi ini menggunakan 4 tabel utama di MySQL (`autoservis_db`):
    - `harga_satuan` (DECIMAL(12, 2))
    - `subtotal` (DECIMAL(12, 2))
 
+5. **`inventory_history`** (Riwayat Stok dan Perubahan Item)
+   - Menyimpan nama item, jenis perubahan, stok sebelum/sesudah, keterangan, pengguna pencatat, dan waktu perubahan.
+   - Dibuat otomatis saat halaman riwayat atau proses pencatatan stok pertama kali digunakan.
+   - Catatan lama tetap tersedia meskipun item inventaris dihapus.
+   - Riwayat dimulai sejak fitur ini digunakan; perubahan sebelum itu tidak dibuat ulang.
+
 ---
 
 ## 🚀 Cara Memulai (Setup & Instalasi)
@@ -100,4 +107,45 @@ Aplikasi ini menggunakan 4 tabel utama di MySQL (`autoservis_db`):
 1. Buka MySQL client / phpMyAdmin.
 2. Buat database baru:
    ```sql
-   CREATE DATABASE autoservis_db;
+   CREATE DATABASE autoservis;
+   ```
+
+### 3. Menjalankan Secara Lokal
+1. Salin `.env.example` menjadi `.env`, lalu sesuaikan konfigurasi MySQL.
+2. Isi `SECRET_KEY` dengan nilai acak yang hanya digunakan di komputer kamu.
+3. Pasang dependency dan jalankan aplikasi:
+   ```bash
+   pip install -r requirements.txt
+   python Backend/app.py
+   ```
+4. Buka `http://localhost:5000`.
+
+Database harus sudah berisi tabel yang digunakan aplikasi. Jika database lokal
+sudah terisi, ekspor database tersebut untuk dipindahkan ke database hosting.
+
+## 🌐 Deploy Gratis: Render + TiDB Cloud
+
+Konfigurasi ini menggunakan Render Free untuk menjalankan Flask dan TiDB Cloud
+Starter untuk database yang kompatibel dengan protokol MySQL.
+
+1. Buat cluster TiDB Cloud Starter, lalu siapkan database dan tabel aplikasi
+   (impor dump dari MySQL lokal bila ingin membawa data yang sudah ada).
+2. Di TiDB Cloud, buka **Connect** dan catat host, port, username, dan password.
+   Jangan unggah password atau file `.env` ke GitHub.
+3. Push repository ke GitHub, lalu buat **Web Service** di Render dari repository itu.
+4. Gunakan pengaturan berikut:
+   - **Build command:** `pip install -r requirements.txt`
+   - **Start command:** `gunicorn --bind 0.0.0.0:$PORT --chdir Backend app:app`
+5. Tambahkan environment variables di Render:
+   - `SECRET_KEY`: buat nilai acak baru dan rahasiakan.
+   - `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD`: isi dari detail
+     koneksi TiDB Cloud.
+   - `MYSQL_DATABASE`: nama database yang berisi tabel AutoServis.
+   - `MYSQL_SSL_CA`: `/etc/ssl/certs/ca-certificates.crt` untuk verifikasi TLS
+     TiDB Cloud pada Linux.
+6. Deploy dan cek log Render jika koneksi database gagal.
+
+Render Free akan menidurkan web service setelah tidak aktif, sehingga kunjungan
+pertama setelah jeda bisa memerlukan waktu untuk bangun. Kuota dan paket gratis
+dapat berubah; jangan aktifkan layanan berbayar atau penggunaan di luar kuota
+gratis.

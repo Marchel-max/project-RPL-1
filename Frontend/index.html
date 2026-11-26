@@ -105,6 +105,14 @@
                 <span class="font-medium text-white text-base">Laporan</span>
                 <span class="text-xs text-gray-400 mt-1">Omzet & Riwayat Transaksi</span>
             </a>
+
+            <a href="/riwayat_stok" class="bg-gray-800 hover:bg-gray-750 p-6 rounded-2xl border border-gray-700 hover:border-cyan-500/50 flex flex-col items-center justify-center text-center transition group">
+                <div class="w-14 h-14 bg-cyan-500/10 rounded-2xl flex items-center justify-center text-cyan-400 text-2xl mb-3 group-hover:scale-110 transition">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                </div>
+                <span class="font-medium text-white text-base">Riwayat Stok</span>
+                <span class="text-xs text-gray-400 mt-1">Barang masuk & perubahan stok</span>
+            </a>
         </div>
 
         <!-- Tabel Daftar Inventaris -->
@@ -154,6 +162,11 @@
                                 <button type="button" data-item="{{ item | tojson | forceescape }}" onclick="openEditModal(this.dataset.item)" class="text-gray-400 hover:text-amber-400" aria-label="Edit {{ item.nama_barang }}">
                                     <i class="fa-solid fa-pen-to-square"></i>
                                 </button>
+                                {% if item.tipe == 'barang' %}
+                                <a href="/riwayat_stok?inventory_id={{ item.id }}" class="text-gray-400 hover:text-cyan-400" aria-label="Riwayat {{ item.nama_barang }}">
+                                    <i class="fa-solid fa-clock-rotate-left"></i>
+                                </a>
+                                {% endif %}
                                 <a href="/delete/{{ item.id }}" onclick="return confirm('Hapus item ini?')" class="text-gray-400 hover:text-red-400"><i class="fa-solid fa-trash"></i></a>
                             </td>
                         </tr>
