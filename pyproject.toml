@@ -1,2 +1,11 @@
+[project]
+name = "autoservis-app"
+version = "0.1.0"
+dependencies = [
+    "Flask>=3.0,<4.0",
+    "mysql-connector-python>=8.4,<10.0",
+    "python-dotenv>=1.0,<2.0",
+]
+
 [tool.vercel]
 entrypoint = "Backend.app:app"
