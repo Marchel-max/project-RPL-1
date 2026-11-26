@@ -1,6 +1,7 @@
 import json
 import datetime
 import os
+import certifi
 from datetime import datetime
 from pathlib import Path
 from flask import Flask, flash, redirect, render_template, request, session, url_for
@@ -31,9 +32,9 @@ db_config = {
     "database": os.getenv("MYSQL_DATABASE", "autoservis")
 }
 mysql_ssl_ca = os.getenv("MYSQL_SSL_CA")
-if mysql_ssl_ca:
+if mysql_ssl_ca or os.getenv("VERCEL"):
     db_config.update({
-        "ssl_ca": mysql_ssl_ca,
+        "ssl_ca": mysql_ssl_ca or certifi.where(),
         "ssl_verify_cert": True,
         "ssl_verify_identity": True
     })

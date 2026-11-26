@@ -145,6 +145,10 @@ Starter untuk database yang kompatibel dengan protokol MySQL.
      TiDB Cloud pada Linux.
 6. Deploy dan cek log Render jika koneksi database gagal.
 
+Pada Vercel, aplikasi memakai CA bundle dari `certifi` untuk koneksi TLS jika
+`MYSQL_SSL_CA` tidak diisi. Jika variabel itu diisi, nilainya harus menunjuk
+ke file CA yang memang tersedia di runtime Vercel.
+
 Render Free akan menidurkan web service setelah tidak aktif, sehingga kunjungan
 pertama setelah jeda bisa memerlukan waktu untuk bangun. Kuota dan paket gratis
 dapat berubah; jangan aktifkan layanan berbayar atau penggunaan di luar kuota
