@@ -153,3 +153,38 @@ Render Free akan menidurkan web service setelah tidak aktif, sehingga kunjungan
 pertama setelah jeda bisa memerlukan waktu untuk bangun. Kuota dan paket gratis
 dapat berubah; jangan aktifkan layanan berbayar atau penggunaan di luar kuota
 gratis.
+
+## Alur Pengembangan P11
+
+Branch yang digunakan:
+
+- `v1.0`: versi rilis awal.
+- `v1.0_dev`: pengembangan fitur dan perbaikan bug.
+- `staging`: lingkungan persiapan rilis yang menjalankan verifikasi 200 unit test.
+- `v1.1`: branch versi berikutnya.
+
+Workflow GitHub Actions `.github/workflows/p11.yml` berjalan untuk push dan pull
+request ke branch `v1.0`, `v1.0_dev`, `staging`, dan `v1.1`. Workflow:
+
+1. Menjalankan 200 unit test dengan `pytest`.
+2. Menghasilkan laporan test sebagai artifact GitHub Actions.
+3. Menjalankan build/compile Python hanya jika semua test lulus.
+4. Menjalankan deployment ke staging/live hanya jika test dan build lulus.
+
+### Respons ketika ada unit test gagal
+
+- Status job test menjadi merah dan job build/deploy tidak dijalankan.
+- Branch tidak boleh digabung ke `staging` atau `v1.1`.
+- Perbaiki bug pada `v1.0_dev`, jalankan test lagi, lalu buat pull request baru.
+- Deployment lama tetap dipertahankan; versi baru tidak menggantikan live.
+
+Tambahkan `RENDER_DEPLOY_HOOK_URL` pada GitHub Actions secret untuk mengaktifkan
+deployment otomatis. Jika secret belum tersedia, job deployment dilewati dengan
+status aman. End point `GET /health` dapat dipakai sebagai pemeriksaan live:
+
+```text
+{"status":"ok"}
+```
+
+Untuk bukti progress, ambil screenshot tab Actions yang menampilkan:
+`Test 200 UT` hijau, build hijau, hasil deployment, dan/atau halaman `/health`.
